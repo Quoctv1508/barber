@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-BarberApplication<barber>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "com.example.barber.BarberApplication",
+            "projectName": "barber",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}
