@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.barber.dto.SalonServiceResponse;
+import com.example.barber.exception.ResourceNotFoundException;
 import com.example.barber.repository.SalonServiceRepository;
 
 import lombok.RequiredArgsConstructor;
@@ -22,5 +23,15 @@ public class CatalogService {
                 .map(SalonServiceResponse::from).toList();
     }
 
+ 
+
+    @Transactional(readOnly = true)
+    public SalonServiceResponse getServiceById(Long id) {
+        return salonServiceRepository.findById(id)
+                .map(SalonServiceResponse::from)
+                .orElseThrow(() -> new ResourceNotFoundException("Service not found: " + id));
+    }
+
+    
     
 }
