@@ -2,8 +2,6 @@ package com.example.barber.exception;
 
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -19,31 +17,28 @@ import lombok.extern.slf4j.Slf4j;
 public class GlobalExceptionHandler  {
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ErrorResponse> handleNotFound(ResourceNotFoundException ex) {
-        ErrorResponse body = new ErrorResponse(
-                HttpStatus.NOT_FOUND.value(),
-                ex.getMessage(),
-                LocalDateTime.now());
-        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+        return build(HttpStatus.NOT_FOUND, ex.getMessage());
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
-    public ResponseEntity<Map<String, Object>> handleTypeMismatch(MethodArgumentTypeMismatchException ex){
+    public ResponseEntity<ErrorResponse> handleTypeMismatch(MethodArgumentTypeMismatchException ex){
         String requireType = ex.getRequiredType() != null 
                 ? ex.getRequiredType().getSimpleName() 
                 : "Không xác định";
-        String message = String.format("Tham số '%s' có giá trị '$s' không hợp lệ, phải là kiểu $s", 
+        String message = String.format("Tham số '$s' có giá trị '$s' không hợp lệ, phải là kiểu $s", 
                 ex.getName(), ex.getValue(), requireType); 
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("message", message);
-        return ResponseEntity.badRequest().body(body);
+        return build(HttpStatus.BAD_REQUEST, message);
     }
 
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<Map<String, Object>> hanldeUnexpected(Exception ex, HttpServletRequest request){
+    public ResponseEntity<ErrorResponse> handleUnexpected(Exception ex, HttpServletRequest request){
         log.error("Lỗi không mong đợi tại {} {}", request.getMethod(), request.getRequestURI(), ex);
-        
-        Map<String, Object> body = new LinkedHashMap<>();
-        body.put("message", "Đã xảy ra lỗi hệ thống vui lòng thử lại sau");
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        String message = "Đã xảy ra lỗi hệ thống";
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, message );
+    }
+
+    private ResponseEntity<ErrorResponse> build(HttpStatus status, String message) {
+        ErrorResponse body = new ErrorResponse(status.value(), message, LocalDateTime.now());
+        return ResponseEntity.status(status).body(body);
     }
 }
