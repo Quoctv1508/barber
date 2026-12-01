@@ -3,7 +3,7 @@ import { request } from './api'
 
 // Dùng /auth vì SecurityConfig đang permitAll("/api/auth/**").
 // Nếu để /users/register thì Spring Security sẽ chặn (chưa đăng nhập).
-const AUTH = '/auth'
+const AUTH = '/user'
 
 export function registerUser(data: UserCreateRequest): Promise<UserResponse> {
   return request<UserResponse>(`${AUTH}/register`, {

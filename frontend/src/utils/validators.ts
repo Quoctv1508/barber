@@ -9,7 +9,7 @@ export const PHONE_REGEX = /^0\d{9}$/
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export const FULLNAME_MAX = 100
-export const PASSWORD_MIN = 8
+export const PASSWORD_MIN = 6
 export const PASSWORD_MAX = 72
 
 export const isBlank = (value: string) => value.trim() === ''

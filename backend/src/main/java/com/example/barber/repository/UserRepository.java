@@ -8,4 +8,6 @@ import com.example.barber.entity.User;
 public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByPhone(String phone);
     boolean existsByEmail(String email);
+
+  
 }

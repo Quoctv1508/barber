@@ -1,7 +1,8 @@
-import RegisterPage from './pages/RegisterPage'
+import { RouterProvider } from 'react-router-dom'
+import { router } from './routes'
 
 function App() {
-  return <RegisterPage />
+  return <RouterProvider router={router} />
 }
 
 export default App

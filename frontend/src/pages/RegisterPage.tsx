@@ -1,5 +1,5 @@
-import { useState } from 'react'
 import type { SubmitEvent } from 'react'
+import { useState } from 'react'
 import { ApiError, getErrorMessage } from '../api/api'
 import { registerUser } from '../api/authApi'
 import AuthLayout from '../components/AuthLayout'
@@ -12,7 +12,7 @@ import type { FormErrors } from '../types/form'
 import { FULLNAME_MAX, validateRegister } from '../utils/validators'
 
 const initialForm: RegisterForm = {
-  fullname: '',
+  fullName: '',
   phone: '',
   email: '',
   password: '',
@@ -22,7 +22,7 @@ const initialForm: RegisterForm = {
 // Form -> body gửi server (bỏ confirmPassword; email rỗng -> undefined để không gửi)
 function toRequest(form: RegisterForm): UserCreateRequest {
   return {
-    fullname: form.fullname.trim(),
+    fullName: form.fullName.trim(),
     phone: form.phone,
     email: form.email.trim() || undefined,
     password: form.password,
@@ -72,14 +72,14 @@ function RegisterPage() {
 
       <form noValidate onSubmit={handleSubmit}>
         <FormInput
-          name="fullname"
+          name="fullName"
           label="Họ tên"
           required
           placeholder="Nguyễn Văn A"
           maxLength={FULLNAME_MAX}
-          value={values.fullname}
+          value={values.fullName}
           onChange={handleChange}
-          error={errors.fullname}
+          error={errors.fullName}
         />
         <FormInput
           name="phone"
