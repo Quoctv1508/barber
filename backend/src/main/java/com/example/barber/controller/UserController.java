@@ -1,6 +1,5 @@
 package com.example.barber.controller;
 
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -26,10 +25,12 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping
-    public PageResponse<UserResponse> getAll(@Validated @RequestParam(defaultValue = "0") @Min(0) int page,
-            @RequestParam(defaultValue = "10") @Min(1) @Max(100) int size
-
-    ) {
+    // Spring MVC tự validate @Min/@Max trên tham số; vi phạm -> 400 (GlobalExceptionHandler)
+    public PageResponse<UserResponse> getAll(
+            @RequestParam(defaultValue = "0") @Min(value = 0, message = "Số trang phải từ 0 trở lên") int page,
+            @RequestParam(defaultValue = "10")
+            @Min(value = 1, message = "Kích thước trang phải từ 1 đến 100")
+            @Max(value = 100, message = "Kích thước trang phải từ 1 đến 100") int size) {
         return userService.getUsers(page, size);
     }
 

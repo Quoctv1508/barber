@@ -17,6 +17,8 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.validation.method.ParameterValidationResult;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -73,6 +75,19 @@ public class GlobalExceptionHandler {
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
             // Một field có thể vi phạm nhiều luật -> chỉ giữ lỗi đầu tiên
             fieldErrors.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
+        return build(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", fieldErrors);
+    }
+
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErrorResponse> handleMethodValidation(HandlerMethodValidationException ex) {
+        // Vi phạm @Min/@Max/... trên @RequestParam, @PathVariable (vd ?page=-1)
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (ParameterValidationResult result : ex.getParameterValidationResults()) {
+            String name = result.getMethodParameter().getParameterName();
+            if (name != null && !result.getResolvableErrors().isEmpty()) {
+                fieldErrors.putIfAbsent(name, result.getResolvableErrors().get(0).getDefaultMessage());
+            }
         }
         return build(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", fieldErrors);
     }
