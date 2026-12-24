@@ -1,0 +1,25 @@
+import type { Role } from '../types/auth'
+
+// ---------------------------------------------------------------------------
+// Đường dẫn các trang, gom 1 chỗ để đổi URL không phải sửa nhiều file.
+// Khu /admin/** chỉ ADMIN vào được (RoleRoute), khớp SecurityConfig: /api/users/** hasRole("ADMIN").
+// ---------------------------------------------------------------------------
+export const PATHS = {
+  login: '/login',
+  register: '/register',
+  home: '/home', // trang của khách / thợ
+  adminDashboard: '/admin/dashboard',
+  adminUsers: '/admin/users',
+  adminUserEdit: (id: number) => `/admin/users/${id}/edit`,
+} as const
+
+// Trang đầu tiên sau khi đăng nhập, theo vai trò
+export function homePathFor(role: Role): string {
+  return role === 'ADMIN' ? PATHS.adminDashboard : PATHS.home
+}
+
+// Vai trò này có được vào đường dẫn này không (dùng khi quay lại trang cũ sau đăng nhập)
+export function canAccess(role: Role, pathname: string): boolean {
+  if (pathname === '/admin' || pathname.startsWith('/admin/')) return role === 'ADMIN'
+  return true
+}

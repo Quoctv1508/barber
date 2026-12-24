@@ -1,0 +1,105 @@
+import type { LoginForm, RegisterForm, UserUpdateForm } from '../types/auth'
+import type { FormErrors } from '../types/form'
+
+// ---------------------------------------------------------------------------
+// Các luật nhỏ, dùng lại được cho mọi form (login, đổi mật khẩu, hồ sơ...).
+// Giữ đúng luật bên backend (UserCreateRequest.java, UserUpdateRequest.java, LoginRequest.java).
+// ---------------------------------------------------------------------------
+export const PHONE_REGEX = /^0\d{9}$/
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+export const URL_REGEX = /^https?:\/\/.+/
+
+export const FULLNAME_MAX = 100
+export const EMAIL_MAX = 150
+export const AVATAR_URL_MAX = 500
+export const PASSWORD_MIN = 6
+export const PASSWORD_MAX = 72
+
+export const isBlank = (value: string) => value.trim() === ''
+export const isPhone = (value: string) => PHONE_REGEX.test(value)
+export const isEmail = (value: string) => EMAIL_REGEX.test(value)
+export const isUrl = (value: string) => URL_REGEX.test(value)
+export const isLengthBetween = (value: string, min: number, max: number) =>
+  value.length >= min && value.length <= max
+
+// ---------------------------------------------------------------------------
+// Validate cho từng form = ghép các luật nhỏ ở trên.
+// Trả về object lỗi; {} rỗng nghĩa là hợp lệ.
+// Sau này thêm validateLogin(form: LoginForm) ngay bên dưới.
+// ---------------------------------------------------------------------------
+export function validateRegister(form: RegisterForm): FormErrors<RegisterForm> {
+  const errors: FormErrors<RegisterForm> = {}
+
+  if (isBlank(form.fullName)) {
+    errors.fullName = 'Họ tên không được để trống'
+  } else if (form.fullName.length > FULLNAME_MAX) {
+    errors.fullName = `Họ tên tối đa ${FULLNAME_MAX} ký tự`
+  }
+
+  if (!isPhone(form.phone)) {
+    errors.phone = 'Số điện thoại phải gồm 10 số, bắt đầu bằng 0'
+  }
+
+  // Email không bắt buộc: chỉ kiểm tra khi có nhập
+  if (!isBlank(form.email) && !isEmail(form.email.trim())) {
+    errors.email = 'Email không hợp lệ'
+  }
+
+  if (!isLengthBetween(form.password, PASSWORD_MIN, PASSWORD_MAX)) {
+    errors.password = `Mật khẩu phải từ ${PASSWORD_MIN}-${PASSWORD_MAX} ký tự`
+  }
+
+  if (form.confirmPassword !== form.password) {
+    errors.confirmPassword = 'Mật khẩu nhập lại không khớp'
+  }
+
+  return errors
+}
+
+// Đăng nhập: backend chỉ yêu cầu không trống (LoginRequest.java).
+// Kiểm tra thêm định dạng số điện thoại để báo lỗi ngay, khỏi gọi server.
+// Không kiểm tra độ dài mật khẩu: sai thì server trả 401.
+export function validateLogin(form: LoginForm): FormErrors<LoginForm> {
+  const errors: FormErrors<LoginForm> = {}
+
+  const phone = form.phone.trim()
+  if (phone === '') {
+    errors.phone = 'Vui lòng nhập số điện thoại'
+  } else if (!isPhone(phone)) {
+    errors.phone = 'Số điện thoại phải gồm 10 số, bắt đầu bằng 0'
+  }
+
+  if (form.password === '') {
+    errors.password = 'Vui lòng nhập mật khẩu'
+  }
+
+  return errors
+}
+
+// Khớp luật của UserUpdateRequest.java. Email và avatar không bắt buộc.
+export function validateUserUpdate(form: UserUpdateForm): FormErrors<UserUpdateForm> {
+  const errors: FormErrors<UserUpdateForm> = {}
+
+  const fullName = form.fullName.trim()
+  if (fullName === '') {
+    errors.fullName = 'Họ tên không được để trống'
+  } else if (fullName.length > FULLNAME_MAX) {
+    errors.fullName = `Họ tên tối đa ${FULLNAME_MAX} ký tự`
+  }
+
+  const email = form.email.trim()
+  if (email !== '') {
+    if (!isEmail(email)) errors.email = 'Email không hợp lệ'
+    else if (email.length > EMAIL_MAX) errors.email = `Email tối đa ${EMAIL_MAX} ký tự`
+  }
+
+  const avatarUrl = form.avatarUrl.trim()
+  if (avatarUrl !== '') {
+    if (!isUrl(avatarUrl)) errors.avatarUrl = 'Link ảnh đại diện không hợp lệ'
+    else if (avatarUrl.length > AVATAR_URL_MAX) {
+      errors.avatarUrl = `Link ảnh tối đa ${AVATAR_URL_MAX} ký tự`
+    }
+  }
+
+  return errors
+}
