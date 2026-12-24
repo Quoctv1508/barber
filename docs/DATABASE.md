@@ -647,25 +647,38 @@ ORDER BY doanh_thu DESC;
 
 ## 8. Cấu hình Spring liên quan
 
+File: `backend/src/main/resources/application.properties`. Múi giờ chỉ khai báo **một chỗ** là `booking.zone`; các cấu hình khác tham chiếu `${booking.zone}`.
+
 ```Properties
-# Database Configuration
-spring.datasource.url=jdbc:mysql://localhost:3306/barber_booking?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Ho_Chi_Minh
-spring.datasource.username=root
+# Database Configuration (secret đọc từ biến môi trường / file .env, không commit)
+spring.datasource.url=jdbc:mysql://${MYSQL_HOST:localhost}:3306/barber_booking?useUnicode=true&characterEncoding=utf8&serverTimezone=${booking.zone}
+spring.datasource.username=${DB_USERNAME:root}
 spring.datasource.password=${DB_PASSWORD}
 
 # JPA Configuration
 spring.jpa.hibernate.ddl-auto=validate
 spring.jpa.open-in-view=false
-spring.jpa.properties.hibernate.jdbc.time_zone=Asia/Ho_Chi_Minh
+spring.jpa.properties.hibernate.jdbc.time_zone=${booking.zone}
 
-# Flyway Configuration
-spring.flyway.enabled=true
-spring.flyway.locations=classpath:db/migration
+# Flyway (mặc định của Spring Boot: bật, đọc classpath:db/migration)
 
 # Jackson Configuration
-spring.jackson.time-zone=Asia/Ho_Chi_Minh
-spring.jackson.serialization.write-dates-as-timestamps=false
+spring.jackson.time-zone=${booking.zone}
+# Không cần write-dates-as-timestamps=false: Jackson 3 (Spring Boot 4) mặc định đã ghi
+# LocalDateTime dạng chuỗi "YYYY-MM-DDTHH:mm:ss"
+
+# Booking: tham số nghiệp vụ (SPEC.md mục 5). Đơn vị: m = phút, h = giờ, d = ngày
+booking.zone=Asia/Ho_Chi_Minh
+booking.slot-step=15m                # mục 4.1 bước 6, mục 4.3
+booking.min-lead-time=30m            # mục 4.1 bước 5, mục 4.3
+booking.max-advance=30d              # mục 4.1 bước 5
+booking.customer-cancel-before=2h    # mục 4.2 (luật huỷ của khách)
+booking.no-show-after=15m            # mục 4.2 (CONFIRMED -> NO_SHOW)
 ```
+
+- Đọc `booking.*` qua `config/BookingProperties` (record, app dừng khi khởi động nếu thiếu hoặc giá trị ≤ 0). Không hard-code các giá trị 15 phút, 30 phút, 30 ngày, 2 giờ trong code.
+- Lấy thời điểm hiện tại bằng bean `Clock` (`config/BookingConfig`, theo `booking.zone`): `LocalDateTime.now(clock)`, **không** gọi `LocalDateTime.now()` không tham số (phụ thuộc múi giờ máy chủ).
+- Profile `local` (`application-local.properties`): bật `spring.jpa.show-sql` khi dev.
 
 ---
 
