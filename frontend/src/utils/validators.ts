@@ -3,7 +3,7 @@ import type { FormErrors } from '../types/form'
 
 // ---------------------------------------------------------------------------
 // Các luật nhỏ, dùng lại được cho mọi form (login, đổi mật khẩu, hồ sơ...).
-// Giữ đúng luật bên backend (RegisterRequest.java).
+// Giữ đúng luật bên backend (UserCreateRequest.java, UserUpdateRequest.java, LoginRequest.java).
 // ---------------------------------------------------------------------------
 export const PHONE_REGEX = /^0\d{9}$/
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

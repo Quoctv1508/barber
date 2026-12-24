@@ -48,7 +48,7 @@ public class UserService {
         return UserResponse.from(userRepository.save(user));
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public UserResponse findById(Long id){
         return UserResponse.from(getUserOrThrow(id));
     }

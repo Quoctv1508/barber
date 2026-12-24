@@ -10,7 +10,7 @@ export type RegisterForm = {
   confirmPassword: string
 }
 
-// Body gửi lên server, khớp với RegisterRequest.java (không có confirmPassword).
+// Body POST /api/auth/register, khớp với UserCreateRequest.java (không có confirmPassword).
 // `email?` -> dấu ? nghĩa là có thể không gửi (undefined).
 export type UserCreateRequest = {
   fullName: string
@@ -36,7 +36,7 @@ export type UserUpdateForm = {
   avatarUrl: string
 }
 
-// Dữ liệu server trả về (khớp với UserResponse.java bạn sẽ tạo).
+// Dữ liệu server trả về, khớp với UserResponse.java.
 // Java trả null khi email trống -> kiểu là string | null chứ không phải email?
 export type UserResponse = {
   id: number;
