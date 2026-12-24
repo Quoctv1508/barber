@@ -18,6 +18,7 @@ import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.example.barber.config.BookingConfig;
 import com.example.barber.config.SecurityConfig;
 import com.example.barber.controller.UserController;
 import com.example.barber.dto.UserResponse;
@@ -27,7 +28,7 @@ import com.example.barber.service.UserService;
 
 // Chạy filter security thật (JWT decoder + entry point + CORS) với 1 endpoint cần đăng nhập.
 @WebMvcTest(UserController.class)
-@Import({SecurityConfig.class, JwtConfig.class, JwtService.class})
+@Import({SecurityConfig.class, JwtConfig.class, JwtService.class, BookingConfig.class})
 @TestPropertySource(properties = {
         "app.jwt.secret=" + JwtServiceTest.SECRET,
         "app.jwt.access-exp-ms=900000",

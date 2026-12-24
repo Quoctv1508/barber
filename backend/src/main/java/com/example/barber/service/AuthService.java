@@ -1,7 +1,7 @@
 package com.example.barber.service;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 
 import org.springframework.security.authentication.BadCredentialsException;
@@ -24,7 +24,6 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class AuthService {
 
-    private static final ZoneId VN = ZoneId.of("Asia/Ho_Chi_Minh");
     static final String BAD_CREDENTIALS = "Số điện thoại hoặc mật khẩu không đúng";
     static final String DISABLED = "Tài khoản đã bị vô hiệu hoá";
 
@@ -33,6 +32,7 @@ public class AuthService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final Clock clock; // theo booking.zone (BookingConfig)
     private final JwtService jwtService;
 
     @Transactional(readOnly = true)
@@ -69,7 +69,7 @@ public class AuthService {
                 access.value(),
                 "Bearer",
                 // Cắt phần lẻ của giây -> đúng định dạng YYYY-MM-DDTHH:mm:ss
-                LocalDateTime.ofInstant(access.expiresAt(), VN).truncatedTo(ChronoUnit.SECONDS),
+                LocalDateTime.ofInstant(access.expiresAt(), clock.getZone()).truncatedTo(ChronoUnit.SECONDS),
                 UserResponse.from(user));
         return new AuthResult(body, refresh);
     }

@@ -18,6 +18,7 @@ import java.time.LocalDateTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.HttpHeaders;
@@ -30,6 +31,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import jakarta.servlet.http.Cookie;
 
+import com.example.barber.config.BookingConfig;
 import com.example.barber.dto.LoginResponse;
 import com.example.barber.dto.UserResponse;
 import com.example.barber.entity.Role;
@@ -41,6 +43,7 @@ import com.example.barber.service.UserService;
 
 // Test contract của /login và /refresh; filter security được test riêng ở SecurityFilterChainTest.
 @WebMvcTest(AuthController.class)
+@Import(BookingConfig.class) // bean Clock cho GlobalExceptionHandler
 @AutoConfigureMockMvc(addFilters = false)
 @TestPropertySource(properties = "app.cookie-secure=true")
 class AuthControllerLoginTest {

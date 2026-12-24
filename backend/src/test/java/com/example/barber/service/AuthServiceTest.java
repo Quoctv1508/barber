@@ -7,14 +7,15 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -35,7 +36,10 @@ class AuthServiceTest {
     @Mock UserRepository userRepository;
     @Mock PasswordEncoder passwordEncoder;
     @Mock JwtService jwtService;
-    @InjectMocks AuthService authService;
+    AuthService authService;
+
+    // Đồng hồ cố định theo giờ VN (giống bean Clock của BookingConfig)
+    private final Clock clock = Clock.fixed(Instant.parse("2026-12-09T02:45:00Z"), ZoneId.of("Asia/Ho_Chi_Minh"));
 
     private User user;
 
@@ -45,6 +49,7 @@ class AuthServiceTest {
 
     @BeforeEach
     void setUp() {
+        authService = new AuthService(userRepository, passwordEncoder, clock, jwtService);
         user = User.builder().id(1L).fullName("Nguyen Van A").phone("0912345678")
                 .passwordHash("$hash").role(Role.CUSTOMER).build();
     }

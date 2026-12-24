@@ -13,12 +13,14 @@ import java.time.LocalDateTime;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import com.example.barber.config.BookingConfig;
 import com.example.barber.dto.UserResponse;
 import com.example.barber.dto.UserUpdateRequest;
 import com.example.barber.entity.Role;
@@ -28,6 +30,7 @@ import com.example.barber.service.UserService;
 
 // Chưa có JWT nên tắt filter security; test này chỉ kiểm tra contract + validate + mã lỗi.
 @WebMvcTest(UserController.class)
+@Import(BookingConfig.class) // bean Clock cho GlobalExceptionHandler
 @AutoConfigureMockMvc(addFilters = false)
 class UserControllerUpdateTest {
 

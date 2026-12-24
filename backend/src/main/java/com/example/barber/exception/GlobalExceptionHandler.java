@@ -1,5 +1,6 @@
 package com.example.barber.exception;
 
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -23,11 +24,15 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @RestControllerAdvice
+@RequiredArgsConstructor
 public class GlobalExceptionHandler {
+
+    private final Clock clock; // theo booking.zone (BookingConfig)
 
     // ===== Lỗi nghiệp vụ (do Service chủ động ném) =====
 
@@ -163,6 +168,6 @@ public class GlobalExceptionHandler {
     private ResponseEntity<ErrorResponse> build(HttpStatus status, String message,
             Map<String, String> fieldErrors) {
         return ResponseEntity.status(status)
-                .body(ErrorResponse.of(status.value(), message, fieldErrors));
+                .body(ErrorResponse.of(status.value(), message, fieldErrors, clock));
     }
 }
