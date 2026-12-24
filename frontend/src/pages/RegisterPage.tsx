@@ -1,5 +1,6 @@
 import type { SubmitEvent } from 'react'
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ApiError, getErrorMessage } from '../api/api'
 import { registerUser } from '../api/authApi'
 import AuthLayout from '../components/AuthLayout'
@@ -130,10 +131,9 @@ function RegisterPage() {
 
       <p className="text-center text-muted mt-4 mb-0">
         Đã có tài khoản?{' '}
-        {/* Khi thêm react-router: đổi thành <Link to="/login"> */}
-        <a href="#" className="fw-semibold text-decoration-none">
+        <Link to="/login" className="fw-semibold text-decoration-none">
           Đăng nhập
-        </a>
+        </Link>
       </p>
     </AuthLayout>
   )

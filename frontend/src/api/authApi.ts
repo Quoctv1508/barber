@@ -1,9 +1,9 @@
-import type { UserCreateRequest, UserResponse } from '../types/auth'
-import { request } from './api'
+import type { LoginRequest, LoginResponse, UserCreateRequest, UserResponse } from '../types/auth'
+import { clearSession, request, setAccessToken } from './api'
 
-// Dùng /auth vì SecurityConfig đang permitAll("/api/auth/**").
-// Nếu để /users/register thì Spring Security sẽ chặn (chưa đăng nhập).
-const AUTH = '/user'
+// Khớp @RequestMapping("/api/auth") trong AuthController.java.
+// SecurityConfig permitAll("/api/auth/**") -> gọi được khi chưa đăng nhập.
+const AUTH = '/auth'
 
 export function registerUser(data: UserCreateRequest): Promise<UserResponse> {
   return request<UserResponse>(`${AUTH}/register`, {
@@ -12,5 +12,22 @@ export function registerUser(data: UserCreateRequest): Promise<UserResponse> {
   })
 }
 
-// Sau này thêm:
-// export function login(data: LoginRequest) { return request<LoginResponse>(`${AUTH}/login`, {...}) }
+// Thành công: access token giữ trong bộ nhớ, refresh token server đặt vào cookie HttpOnly.
+export async function login(data: LoginRequest): Promise<LoginResponse> {
+  const res = await request<LoginResponse>(`${AUTH}/login`, {
+    method: 'POST',
+    body: JSON.stringify(data),
+  })
+  setAccessToken(res.accessToken)
+  return res
+}
+
+// Server xoá cookie refresh_token; frontend xoá access token.
+// Lỗi mạng cũng vẫn xoá phiên phía frontend.
+export async function logout(): Promise<void> {
+  try {
+    await request<void>(`${AUTH}/logout`, { method: 'POST' })
+  } finally {
+    clearSession()
+  }
+}

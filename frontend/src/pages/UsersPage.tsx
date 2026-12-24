@@ -1,6 +1,8 @@
 // Trang danh sách người dùng — CHỈ GIAO DIỆN, dữ liệu mẫu viết cứng.
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { PATHS } from "../auth/paths";
 import { getErrorMessage } from "../api/api";
 import { getUsers } from "../api/userApi";
 import type { UserResponse } from "../types/auth";
@@ -10,9 +12,9 @@ import type { PageResponse } from "./page";
   const PAGE_SIZE = 10;
 // Khi làm logic: thay các <tr> mẫu bằng users.map(...) lấy từ API.
 function UsersPage() {
-  
 
-  const [data, setData] = useState<PageResponse<UserResponse> | null>(null) 
+
+  const [data, setData] = useState<PageResponse<UserResponse> | null>(null)
   const [page, setPage] = useState(0);
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -24,7 +26,7 @@ function UsersPage() {
 
     getUsers(page, PAGE_SIZE)
     .then((res) => {if (!ignore) setData(res)})
-    .catch((err) => {if (!ignore) setError(getErrorMessage(err))}) 
+    .catch((err) => {if (!ignore) setError(getErrorMessage(err))})
     .finally(() => {if(!ignore) setLoading(false)})
 
     return () => {ignore = true}
@@ -47,6 +49,8 @@ function UsersPage() {
           Tải lại
         </button>
       </div>
+
+      {error && <div className="alert alert-danger">{error}</div>}
 
       <div className="card shadow-sm border-0">
         {/* Bộ lọc */}
@@ -80,7 +84,8 @@ function UsersPage() {
                 <th>Email</th>
                 <th>Vai trò</th>
                 <th>Trạng thái</th>
-                <th className="pe-3">Ngày tạo</th>
+                <th>Ngày tạo</th>
+                <th className="pe-3 text-end"></th>
               </tr>
             </thead>
             <tbody>
@@ -94,7 +99,7 @@ function UsersPage() {
                   <td>{u.email ?? <span className="text-muted">-</span>}</td>
                   <td>
                     {
-                      u.role == "ADMIN" 
+                      u.role == "ADMIN"
                         ? <span className="badge rounded-pill text-bg-danger">{u.role}</span> 
                         : <span className="badge rounded-pill text-bg-secondary">{u.role}</span>
                     }
@@ -104,8 +109,13 @@ function UsersPage() {
                         ? <span className="badge text-bg-success">Hoạt động</span>
                         : <span className="badge text-bg-light text-muted border">Đã khoá</span>}
                   </td>
-                   <td className="pe-3 text-muted small">
+                   <td className="text-muted small">
                     {new Date(u.createdAt).toLocaleString('vi-VN')}
+                  </td>
+                  <td className="pe-3 text-end">
+                    <Link to={PATHS.adminUserEdit(u.id)} className="btn btn-sm btn-outline-dark">
+                      Sửa
+                    </Link>
                   </td>
                 </tr>
               ))}

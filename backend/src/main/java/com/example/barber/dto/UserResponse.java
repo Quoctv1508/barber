@@ -5,7 +5,7 @@ import java.time.LocalDateTime;
 import com.example.barber.entity.Role;
 import com.example.barber.entity.User;
 
-public record UserRespone (
+public record UserResponse (
     Long id,
     String fullName,
     String phone,
@@ -16,8 +16,8 @@ public record UserRespone (
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ){
-  public static UserRespone from(User u){
-        return new UserRespone(
+  public static UserResponse from(User u){
+        return new UserResponse(
             u.getId(),
             u.getFullName(),
             u.getPhone(),

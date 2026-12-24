@@ -1,19 +1,45 @@
 import { createBrowserRouter, Link, Navigate } from 'react-router-dom'
+import { PATHS } from './auth/paths'
 import MainLayout from './components/MainLayout'
+import ProtectedRoute from './components/ProtectedRoute'
+import RoleHomeRedirect from './components/RoleHomeRedirect'
+import RoleRoute from './components/RoleRoute'
+import DashboardPage from './pages/DashboardPage'
+import HomePage from './pages/HomePage'
+import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import UserEditPage from './pages/UserEditPage'
 import UsersPage from './pages/UsersPage'
 
 // Khai báo đường dẫn -> trang. Thêm trang mới: thêm 1 object vào đây.
 export const router = createBrowserRouter([
-  // Trang đăng ký có giao diện riêng (card giữa màn hình), không có menu
-  { path: '/register', element: <RegisterPage /> },
+  // Trang đăng nhập / đăng ký có giao diện riêng (card giữa màn hình), không có menu
+  { path: PATHS.login, element: <LoginPage /> },
+  { path: PATHS.register, element: <RegisterPage /> },
 
-  // Các trang bên trong app dùng chung MainLayout (có menu)
+  // Các trang phải đăng nhập
   {
-    element: <MainLayout />,
+    element: <ProtectedRoute />,
     children: [
-      { path: '/', element: <Navigate to="/users" replace /> },
-      { path: '/users', element: <UsersPage /> },
+      { path: '/', element: <RoleHomeRedirect /> },
+      // Khách / thợ (admin cũng xem được)
+      { path: PATHS.home, element: <HomePage /> },
+
+      // Khu quản trị: chỉ ADMIN, dùng MainLayout (menu bên trái)
+      {
+        element: <RoleRoute allow={['ADMIN']} />,
+        children: [
+          {
+            element: <MainLayout />,
+            children: [
+              { path: '/admin', element: <Navigate to={PATHS.adminDashboard} replace /> },
+              { path: PATHS.adminDashboard, element: <DashboardPage /> },
+              { path: PATHS.adminUsers, element: <UsersPage /> },
+              { path: '/admin/users/:id/edit', element: <UserEditPage /> },
+            ],
+          },
+        ],
+      },
     ],
   },
 

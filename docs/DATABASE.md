@@ -140,7 +140,7 @@ erDiagram
 | day_of_week | TINYINT | CHECK 1..7 | **1 = Thứ 2 … 7 = Chủ nhật** (khớp `java.time.DayOfWeek.getValue()`; JS `Date.getDay()` thì CN = 0 → phải convert) |
 | start_time / end_time | TIME | CHECK end > start | |
 
-Một thợ có thể có **nhiều ca trong cùng 1 ngày** (vd 09:00–12:00 và 14:00–20:00). Ngày không có dòng nào = thợ nghỉ.
+Một thợ có thể có **nhiều ca trong cùng 1 ngày** (vd 09:00–12:00 và 14:00–21:00). Ngày không có dòng nào = thợ nghỉ.
 
 ### 3.8 `time_off` — nghỉ phép / bận đột xuất
 

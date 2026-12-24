@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
 public record UserCreateRequest(
-     @NotBlank(message = "Họ tên không được để trống")
+    @NotBlank(message = "Họ tên không được để trống")
     @Size(max = 100)
     String fullName,
 
@@ -16,11 +16,11 @@ public record UserCreateRequest(
 
         
     @Email(regexp = "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$", message = "Email không hợp lệ") 
-    @Size(max = 255, message = "Email tối đa 255 ký tự")
+    @Size(max = 150, message = "Email tối đa 150 ký tự")
     String email,
 
     @NotBlank(message = "Mật khẩu không được để trống") 
-    @Size(min = 6, max = 72, message = "Mật khẩu phải từ 8 đến 72 ký tự") 
+    @Size(min = 6, max = 72, message = "Mật khẩu phải từ 6 đến 72 ký tự") 
     String password
 ) {
 
