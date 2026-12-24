@@ -1,4 +1,5 @@
-// Trang danh sách người dùng — CHỈ GIAO DIỆN, dữ liệu mẫu viết cứng.
+// Trang danh sách người dùng (admin): lấy từ GET /api/users, có phân trang.
+// Ô tìm kiếm, lọc vai trò và nút "Tải lại" mới có giao diện, chưa có logic.
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
@@ -6,36 +7,45 @@ import { PATHS } from "../auth/paths";
 import { getErrorMessage } from "../api/api";
 import { getUsers } from "../api/userApi";
 import type { UserResponse } from "../types/auth";
-import type { PageResponse } from "./page";
+import type { PageResponse } from "../types/page";
+import { formatDateTime } from "../utils/format";
 
+const PAGE_SIZE = 10;
 
-  const PAGE_SIZE = 10;
-// Khi làm logic: thay các <tr> mẫu bằng users.map(...) lấy từ API.
+// Kết quả tải gần nhất, gắn với số trang đã gọi
+type LoadResult = {
+  page: number;
+  data: PageResponse<UserResponse> | null;
+  error: string;
+};
+
 function UsersPage() {
-
-
-  const [data, setData] = useState<PageResponse<UserResponse> | null>(null)
   const [page, setPage] = useState(0);
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState('')
+  const [result, setResult] = useState<LoadResult | null>(null);
 
-  useEffect(() =>{
-    let ignore = false
-    setLoading(true)
-    setError('')
+  useEffect(() => {
+    let ignore = false;
 
     getUsers(page, PAGE_SIZE)
-    .then((res) => {if (!ignore) setData(res)})
-    .catch((err) => {if (!ignore) setError(getErrorMessage(err))})
-    .finally(() => {if(!ignore) setLoading(false)})
+      .then((res) => {
+        if (!ignore) setResult({ page, data: res, error: "" });
+      })
+      .catch((err) => {
+        // Lỗi thì giữ dữ liệu trang cũ để vẫn bấm Trước/Sau được
+        if (!ignore) {
+          setResult((prev) => ({ page, data: prev?.data ?? null, error: getErrorMessage(err) }));
+        }
+      });
 
-    return () => {ignore = true}
-  }, [page])
+    return () => {
+      ignore = true;
+    };
+  }, [page]);
 
-
-
-
-
+  // Suy ra từ state thay vì setLoading trong effect
+  const loading = result?.page !== page;
+  const data = result?.data ?? null;
+  const error = !loading && result ? result.error : "";
 
   return (
     <>
@@ -99,7 +109,7 @@ function UsersPage() {
                   <td>{u.email ?? <span className="text-muted">-</span>}</td>
                   <td>
                     {
-                      u.role == "ADMIN"
+                      u.role === "ADMIN"
                         ? <span className="badge rounded-pill text-bg-danger">{u.role}</span> 
                         : <span className="badge rounded-pill text-bg-secondary">{u.role}</span>
                     }
@@ -110,7 +120,7 @@ function UsersPage() {
                         : <span className="badge text-bg-light text-muted border">Đã khoá</span>}
                   </td>
                    <td className="text-muted small">
-                    {new Date(u.createdAt).toLocaleString('vi-VN')}
+                    {formatDateTime(u.createdAt)}
                   </td>
                   <td className="pe-3 text-end">
                     <Link to={PATHS.adminUserEdit(u.id)} className="btn btn-sm btn-outline-dark">

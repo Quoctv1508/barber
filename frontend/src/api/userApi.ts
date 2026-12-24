@@ -1,4 +1,4 @@
-import type { PageResponse } from '../pages/page';
+import type { PageResponse } from '../types/page';
 import type { UserResponse, UserUpdateRequest } from '../types/auth';
 import { request } from './api';
 
