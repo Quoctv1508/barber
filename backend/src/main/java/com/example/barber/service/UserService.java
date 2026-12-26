@@ -37,15 +37,28 @@ public class UserService {
 
     @Transactional
     public UserResponse registerUser(UserCreateRequest u){
-        checkDuplicate(u.phone(), u.email());
+        // khách tự đăng ký luôn là CUSTOMER
+        return UserResponse.from(createAccount(u.fullName(), u.phone(), u.email(), u.password(), null, Role.CUSTOMER));
+    }
+
+    /**
+     * Tạo tài khoản: kiểm tra trùng SĐT/email, băm mật khẩu (BCrypt).
+     * Dùng chung cho khách tự đăng ký và admin tạo thợ (BarberService) -> trả entity để
+     * service gọi gắn tiếp trong cùng transaction, không trả entity ra controller.
+     */
+    @Transactional
+    public User createAccount(String fullName, String phone, String email, String rawPassword,
+            String avatarUrl, Role role) {
+        checkDuplicate(phone, email);
         User user = User.builder()
-                .fullName(u.fullName().trim())
-                .phone(u.phone())
-                .email(blankToNull(u.email()))
-                .passwordHash(passwordEncoder.encode(u.password()))
-                .role(Role.CUSTOMER) // khách tự đăng ký luôn là CUSTOMER
+                .fullName(fullName.trim())
+                .phone(phone)
+                .email(blankToNull(email))
+                .passwordHash(passwordEncoder.encode(rawPassword))
+                .avatarUrl(blankToNull(avatarUrl))
+                .role(role)
                 .build();
-        return UserResponse.from(userRepository.save(user));
+        return userRepository.save(user);
     }
 
     @Transactional(readOnly = true)
