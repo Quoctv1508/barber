@@ -11,15 +11,12 @@ import org.springframework.context.annotation.Import;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.context.TestPropertySource;
 
-// Khởi động toàn bộ app với MySQL trong Docker: Flyway chạy V1, V2 + Hibernate validate schema.
+// Khởi động toàn bộ app với MySQL trong Docker: Flyway chạy toàn bộ migration + Hibernate validate schema.
 // Không phụ thuộc MySQL hay file .env trên máy.
 @SpringBootTest
 @Import(TestcontainersConfiguration.class)
-@TestPropertySource(properties = "app.jwt.secret=" + BarberApplicationTests.TEST_JWT_SECRET)
+@TestPropertySource(properties = "app.jwt.secret=" + TestcontainersConfiguration.TEST_JWT_SECRET)
 class BarberApplicationTests {
-
-    // Giá trị giả chỉ dùng cho test: base64 của "test-only-jwt-secret-barber-booking-32b" (39 byte)
-    static final String TEST_JWT_SECRET = "dGVzdC1vbmx5LWp3dC1zZWNyZXQtYmFyYmVyLWJvb2tpbmctMzJi";
 
     @Autowired DataSource dataSource;
 
