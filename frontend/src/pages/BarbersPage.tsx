@@ -1,7 +1,10 @@
 // Trang danh sách thợ (admin): lấy từ GET /api/admin/barbers, có phân trang,
 // khoá / mở khoá thợ qua PATCH /api/admin/barbers/{id}/active (có hỏi xác nhận).
+// Thêm / sửa thợ ở BarberFormPage.
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { PATHS } from "../auth/paths";
 import { getErrorMessage } from "../api/api";
 import { getBarbers, setBarberActive } from "../api/barberApi";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -86,6 +89,8 @@ function BarbersPage() {
     }
   }
 
+
+
   const locking = target?.active === true;
 
   return (
@@ -96,6 +101,9 @@ function BarbersPage() {
           <h1 className="h3 fw-bold mb-0">Thợ cắt tóc</h1>
           <p className="text-muted mb-0">Danh sách thợ, khoá hoặc mở khoá tài khoản thợ</p>
         </div>
+        <Link to={PATHS.adminBarberNew} className="btn btn-dark">
+          + Thêm thợ
+        </Link>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -152,7 +160,10 @@ function BarbersPage() {
                     )}
                   </td>
                   <td className="text-muted small">{formatDateTime(b.createdAt)}</td>
-                  <td className="pe-3 text-end">
+                  <td className="pe-3 text-end text-nowrap">
+                    <Link to={PATHS.adminBarberEdit(b.id)} className="btn btn-sm btn-outline-dark me-2">
+                      Sửa
+                    </Link>
                     <button
                       type="button"
                       className={`btn btn-sm ${b.active ? "btn-outline-danger" : "btn-outline-success"}`}

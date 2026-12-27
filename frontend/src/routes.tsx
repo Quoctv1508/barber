@@ -4,6 +4,7 @@ import MainLayout from './components/MainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleHomeRedirect from './components/RoleHomeRedirect'
 import RoleRoute from './components/RoleRoute'
+import BarberFormPage from './pages/BarberFormPage'
 import BarbersPage from './pages/BarbersPage'
 import DashboardPage from './pages/DashboardPage'
 import HomePage from './pages/HomePage'
@@ -38,6 +39,8 @@ export const router = createBrowserRouter([
               { path: PATHS.adminUsers, element: <UsersPage /> },
               { path: '/admin/users/:id/edit', element: <UserEditPage /> },
               { path: PATHS.adminBarbers, element: <BarbersPage /> },
+              { path: PATHS.adminBarberNew, element: <BarberFormPage /> },
+              { path: '/admin/barbers/:id/edit', element: <BarberFormPage /> },
             ],
           },
         ],

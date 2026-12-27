@@ -46,3 +46,16 @@ export type BarberUpdateRequest = {
 export type BarberActiveRequest = {
   active: boolean // false = khoá, true = mở khoá
 }
+
+// Dữ liệu trên form tạo / sửa thợ (chỉ dùng ở frontend): ô trống là '',
+// experienceYears giữ dạng chuỗi như trong ô input, khi gửi mới đổi sang số.
+// phone/password chỉ dùng khi tạo (sửa thì không gửi).
+export type BarberForm = {
+  fullName: string
+  phone: string
+  email: string
+  password: string
+  avatarUrl: string
+  bio: string
+  experienceYears: string
+}
