@@ -4,9 +4,9 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { PATHS } from "../auth/paths";
 import { getErrorMessage } from "../api/api";
 import { getBarbers, setBarberActive } from "../api/barberApi";
+import { PATHS } from "../auth/paths";
 import ConfirmDialog from "../components/ConfirmDialog";
 import type { AdminBarber } from "../types/barber";
 import type { PageResponse } from "../types/page";

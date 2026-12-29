@@ -57,6 +57,7 @@ public class BarberService {
         return AdminBarberResponse.from(barberRepository.saveAndFlush(barber));
     }
 
+
     @Transactional
     public AdminBarberResponse updateBarber(Long id, BarberUpdateRequest req) {
         Barber barber = getBarberOrThrow(id);
