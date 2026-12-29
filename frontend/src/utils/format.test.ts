@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDateTime } from './format'
+import { formatDateTime, formatVnd } from './format'
 
 describe('formatDateTime', () => {
   it('đổi chuỗi giờ VN từ server sang dd/MM/yyyy HH:mm', () => {
@@ -19,5 +19,19 @@ describe('formatDateTime', () => {
 
   it('giữ nguyên chuỗi sai định dạng', () => {
     expect(formatDateTime('không phải ngày')).toBe('không phải ngày')
+  })
+})
+
+describe('formatVnd', () => {
+  // Intl dùng khoảng trắng không ngắt (U+00A0) trước ₫ -> đổi về dấu cách thường để so sánh
+  const plain = (s: string) => s.replace(/\s/g, ' ')
+
+  it('định dạng tiền VND theo vi-VN, dấu chấm ngăn cách hàng nghìn', () => {
+    expect(plain(formatVnd(100000))).toBe('100.000 ₫')
+    expect(plain(formatVnd(1500000))).toBe('1.500.000 ₫')
+  })
+
+  it('giá 0 vẫn hiển thị', () => {
+    expect(plain(formatVnd(0))).toBe('0 ₫')
   })
 })

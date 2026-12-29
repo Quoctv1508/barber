@@ -31,6 +31,11 @@ function DashboardPage() {
       title: 'Thợ',
       description: 'Xem danh sách thợ cắt tóc',
     },
+    {
+      to: PATHS.adminServices,
+      title: 'Dịch vụ',
+      description: 'Giá, thời lượng, tắt hoặc bật dịch vụ',
+    },
   ]
 
   return (

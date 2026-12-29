@@ -10,6 +10,8 @@ import DashboardPage from './pages/DashboardPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import RegisterPage from './pages/RegisterPage'
+import ServiceFormPage from './pages/ServiceFormPage'
+import ServicesPage from './pages/ServicesPage'
 import UserEditPage from './pages/UserEditPage'
 import UsersPage from './pages/UsersPage'
 
@@ -41,6 +43,9 @@ export const router = createBrowserRouter([
               { path: PATHS.adminBarbers, element: <BarbersPage /> },
               { path: PATHS.adminBarberNew, element: <BarberFormPage /> },
               { path: '/admin/barbers/:id/edit', element: <BarberFormPage /> },
+              { path: PATHS.adminServices, element: <ServicesPage /> },
+              { path: PATHS.adminServiceNew, element: <ServiceFormPage /> },
+              { path: '/admin/services/:id/edit', element: <ServiceFormPage /> },
             ],
           },
         ],

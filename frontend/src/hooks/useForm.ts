@@ -17,8 +17,8 @@ export function useForm<T extends object>(
   const [values, setValues] = useState<T>(initialValues)
   const [errors, setErrors] = useState<FormErrors<T>>({})
 
-  // Dùng được cho cả <input> và <textarea>
-  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) {
+  // Dùng được cho <input>, <textarea> và <select>
+  function handleChange(e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) {
     const { name, value } = e.target
     // setX(prev => ...) luôn lấy state MỚI NHẤT -> an toàn hơn setX({ ...values })
     setValues((prev) => ({ ...prev, [name]: value }))

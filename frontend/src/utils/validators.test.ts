@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import type { LoginForm, RegisterForm, UserUpdateForm } from '../types/auth'
 import type { BarberForm } from '../types/barber'
+import type { ServiceForm } from '../types/service'
 import {
   validateBarberCreate,
   validateBarberUpdate,
   validateLogin,
   validateRegister,
+  validateService,
   validateUserUpdate,
 } from './validators'
 
@@ -168,5 +170,58 @@ describe('validateBarberUpdate', () => {
     const errors = validateBarberUpdate({ ...valid, fullName: '', experienceYears: '100' })
     expect(errors.fullName).toBeDefined()
     expect(errors.experienceYears).toBeDefined()
+  })
+})
+
+// Khớp ServiceRequest.java
+describe('validateService', () => {
+  const valid: ServiceForm = {
+    categoryId: '',
+    name: 'Cắt tóc nam',
+    description: '',
+    price: '100000',
+    durationMinutes: '30',
+    imageUrl: '',
+  }
+
+  it('form hợp lệ -> không có lỗi (nhóm, mô tả, ảnh không bắt buộc)', () => {
+    expect(validateService(valid)).toEqual({})
+    expect(validateService({ ...valid, categoryId: '2' })).toEqual({})
+  })
+
+  it('tên bắt buộc, tối đa 150 ký tự', () => {
+    expect(validateService({ ...valid, name: '  ' }).name).toBeDefined()
+    expect(validateService({ ...valid, name: 'a'.repeat(151) }).name).toBeDefined()
+    expect(validateService({ ...valid, name: 'a'.repeat(150) }).name).toBeUndefined()
+  })
+
+  it('giá: số nguyên không âm, chỉ chữ số, tối đa 12 chữ số; giá 0 hợp lệ', () => {
+    const price = (v: string) => validateService({ ...valid, price: v }).price
+    expect(price('')).toBeDefined()
+    expect(price('-1')).toBeDefined()
+    expect(price('100000.5')).toBeDefined()
+    expect(price('100.000')).toBeDefined() // không đoán dấu chấm là phân cách hàng nghìn
+    expect(price('1e5')).toBeDefined()
+    expect(price('1'.repeat(13))).toBeDefined()
+    expect(price('9'.repeat(12))).toBeUndefined()
+    expect(price('0')).toBeUndefined()
+    expect(price(' 50000 ')).toBeUndefined()
+  })
+
+  it('thời lượng: số nguyên từ 1 đến 480 phút', () => {
+    const duration = (v: string) => validateService({ ...valid, durationMinutes: v }).durationMinutes
+    expect(duration('')).toBeDefined()
+    expect(duration('0')).toBeDefined()
+    expect(duration('481')).toBeDefined()
+    expect(duration('15.5')).toBeDefined()
+    expect(duration('1')).toBeUndefined()
+    expect(duration('480')).toBeUndefined()
+  })
+
+  it('mô tả tối đa 1000 ký tự; link ảnh có nhập thì phải là http(s)', () => {
+    expect(validateService({ ...valid, description: 'a'.repeat(1001) }).description).toBeDefined()
+    expect(validateService({ ...valid, description: 'a'.repeat(1000) }).description).toBeUndefined()
+    expect(validateService({ ...valid, imageUrl: 'ftp://x' }).imageUrl).toBeDefined()
+    expect(validateService({ ...valid, imageUrl: 'https://example.com/a.jpg' }).imageUrl).toBeUndefined()
   })
 })

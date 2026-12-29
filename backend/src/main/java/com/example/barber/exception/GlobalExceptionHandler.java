@@ -47,6 +47,12 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, ex.getMessage(), Map.of(ex.getField(), ex.getMessage()));
     }
 
+    @ExceptionHandler(InvalidFieldException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidField(InvalidFieldException ex) {
+        // Sai nghiệp vụ ở 1 ô (vd categoryId không tồn tại) -> hiện lỗi dưới đúng ô
+        return build(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", Map.of(ex.getField(), ex.getMessage()));
+    }
+
     // ===== Xác thực / phân quyền (401, 403) =====
     // Lỗi ở tầng filter (thiếu/sai token) cũng được SecurityConfig chuyển về đây.
 
