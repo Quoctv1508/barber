@@ -31,6 +31,17 @@ export type ServiceActiveRequest = {
   active: boolean // false = tắt, true = bật lại
 }
 
+// Dữ liệu trên form thêm / sửa dịch vụ (chỉ dùng ở frontend): giá trị giữ dạng chuỗi như trong ô nhập,
+// khi gửi mới đổi sang ServiceRequest. categoryId '' = không có nhóm.
+export type ServiceForm = {
+  categoryId: string
+  name: string
+  description: string
+  price: string
+  durationMinutes: string
+  imageUrl: string
+}
+
 // Nhóm dịch vụ, khớp với ServiceCategoryResponse.java
 export type ServiceCategory = {
   id: number

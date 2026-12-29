@@ -1,9 +1,12 @@
 // Trang danh sách dịch vụ (admin): lấy từ GET /api/admin/services (gồm cả dịch vụ đã tắt), có phân trang,
 // tắt / bật lại dịch vụ qua PATCH /api/admin/services/{id}/active (có hỏi xác nhận).
 // Không xoá cứng dịch vụ: tắt để khách không đặt được nữa, lịch cũ giữ nguyên.
+// Thêm / sửa dịch vụ ở ServiceFormPage.
 
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { getErrorMessage } from "../api/api";
+import { PATHS } from "../auth/paths";
 import { getServices, setServiceActive } from "../api/serviceApi";
 import ConfirmDialog from "../components/ConfirmDialog";
 import type { PageResponse } from "../types/page";
@@ -97,6 +100,9 @@ function ServicesPage() {
           <h1 className="h3 fw-bold mb-0">Dịch vụ</h1>
           <p className="text-muted mb-0">Danh sách dịch vụ, giá và thời lượng; tắt hoặc bật lại dịch vụ</p>
         </div>
+        <Link to={PATHS.adminServiceNew} className="btn btn-dark">
+          + Thêm dịch vụ
+        </Link>
       </div>
 
       {error && <div className="alert alert-danger">{error}</div>}
@@ -151,6 +157,9 @@ function ServicesPage() {
                   </td>
                   <td className="text-muted small">{formatDateTime(s.createdAt)}</td>
                   <td className="pe-3 text-end text-nowrap">
+                    <Link to={PATHS.adminServiceEdit(s.id)} className="btn btn-sm btn-outline-dark me-2">
+                      Sửa
+                    </Link>
                     <button
                       type="button"
                       className={`btn btn-sm ${s.active ? "btn-outline-danger" : "btn-outline-success"}`}

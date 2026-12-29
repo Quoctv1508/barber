@@ -1,6 +1,7 @@
 import type { LoginForm, RegisterForm, UserUpdateForm } from '../types/auth'
 import type { BarberForm } from '../types/barber'
 import type { FormErrors } from '../types/form'
+import type { ServiceForm } from '../types/service'
 
 // ---------------------------------------------------------------------------
 // Các luật nhỏ, dùng lại được cho mọi form (login, đổi mật khẩu, hồ sơ...).
@@ -19,6 +20,13 @@ export const PASSWORD_MAX = 72
 export const BIO_MAX = 1000
 export const EXPERIENCE_MIN = 0
 export const EXPERIENCE_MAX = 60
+// Dịch vụ (ServiceRequest.java)
+export const SERVICE_NAME_MAX = 150
+export const SERVICE_DESCRIPTION_MAX = 1000
+export const SERVICE_IMAGE_URL_MAX = 500
+export const PRICE_MAX_DIGITS = 12 // DECIMAL(12,0)
+export const DURATION_MIN = 1
+export const DURATION_MAX = 480
 
 export const isBlank = (value: string) => value.trim() === ''
 export const isPhone = (value: string) => PHONE_REGEX.test(value)
@@ -146,4 +154,47 @@ export function validateBarberCreate(form: BarberForm): FormErrors<BarberForm> {
 // Sửa thợ: không đổi số điện thoại, mật khẩu -> bỏ qua 2 ô này
 export function validateBarberUpdate(form: BarberForm): FormErrors<BarberForm> {
   return validateBarberCommon(form)
+}
+
+// Thêm / sửa dịch vụ: khớp luật của ServiceRequest.java.
+// Giá chỉ nhận chữ số (không dấu chấm/phẩy) để không đoán sai "100.000" là 100 nghìn hay 100.
+export function validateService(form: ServiceForm): FormErrors<ServiceForm> {
+  const errors: FormErrors<ServiceForm> = {}
+
+  const name = form.name.trim()
+  if (name === '') {
+    errors.name = 'Tên dịch vụ không được để trống'
+  } else if (name.length > SERVICE_NAME_MAX) {
+    errors.name = `Tên dịch vụ tối đa ${SERVICE_NAME_MAX} ký tự`
+  }
+
+  if (form.description.trim().length > SERVICE_DESCRIPTION_MAX) {
+    errors.description = `Mô tả tối đa ${SERVICE_DESCRIPTION_MAX} ký tự`
+  }
+
+  const price = form.price.trim()
+  if (price === '') {
+    errors.price = 'Giá không được để trống'
+  } else if (!/^\d+$/.test(price)) {
+    errors.price = 'Giá phải là số nguyên không âm, chỉ gồm chữ số (vd 100000)'
+  } else if (price.replace(/^0+(?=\d)/, '').length > PRICE_MAX_DIGITS) {
+    errors.price = `Giá tối đa ${PRICE_MAX_DIGITS} chữ số`
+  }
+
+  const duration = form.durationMinutes.trim()
+  if (duration === '') {
+    errors.durationMinutes = 'Thời lượng không được để trống'
+  } else if (!/^\d+$/.test(duration) || Number(duration) < DURATION_MIN || Number(duration) > DURATION_MAX) {
+    errors.durationMinutes = `Thời lượng phải từ ${DURATION_MIN} đến ${DURATION_MAX} phút`
+  }
+
+  const imageUrl = form.imageUrl.trim()
+  if (imageUrl !== '') {
+    if (!isUrl(imageUrl)) errors.imageUrl = 'Link ảnh không hợp lệ'
+    else if (imageUrl.length > SERVICE_IMAGE_URL_MAX) {
+      errors.imageUrl = `Link ảnh tối đa ${SERVICE_IMAGE_URL_MAX} ký tự`
+    }
+  }
+
+  return errors
 }
