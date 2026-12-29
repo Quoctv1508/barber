@@ -43,6 +43,11 @@ function CustomerLayout() {
                   Dịch vụ
                 </NavLink>
               </li>
+              <li className="nav-item">
+                <NavLink to={PATHS.profile} className={navClass} onClick={closeMenu}>
+                  Hồ sơ
+                </NavLink>
+              </li>
               {user?.role === 'ADMIN' && (
                 <li className="nav-item">
                   <NavLink to={PATHS.adminDashboard} className={navClass} onClick={closeMenu}>

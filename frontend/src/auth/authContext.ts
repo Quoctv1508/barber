@@ -11,6 +11,8 @@ export type AuthContextValue = {
   initializing: boolean
   login: (data: LoginRequest) => Promise<UserResponse>
   logout: () => Promise<void>
+  // Thay user đang giữ bằng dữ liệu mới từ server (sau khi tự sửa hồ sơ) -> menu đổi tên / ảnh ngay
+  setCurrentUser: (user: UserResponse) => void
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null)

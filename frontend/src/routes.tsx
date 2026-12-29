@@ -10,6 +10,7 @@ import BarbersPage from './pages/BarbersPage'
 import DashboardPage from './pages/DashboardPage'
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
+import ProfilePage from './pages/ProfilePage'
 import RegisterPage from './pages/RegisterPage'
 import ServiceFormPage from './pages/ServiceFormPage'
 import ServicesPage from './pages/ServicesPage'
@@ -30,7 +31,10 @@ export const router = createBrowserRouter([
       // Khách / thợ (admin cũng xem được), dùng CustomerLayout (menu ngang trên cùng)
       {
         element: <CustomerLayout />,
-        children: [{ path: PATHS.home, element: <HomePage /> }],
+        children: [
+          { path: PATHS.home, element: <HomePage /> },
+          { path: PATHS.profile, element: <ProfilePage /> },
+        ],
       },
 
       // Khu quản trị: chỉ ADMIN, dùng MainLayout (menu bên trái)

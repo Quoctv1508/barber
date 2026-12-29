@@ -1,14 +1,16 @@
 import type { SubmitEvent } from 'react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/authContext'
 import { PATHS } from '../auth/paths'
 import { ApiError, getErrorMessage } from '../api/api'
 import { getUserById, updateUser } from '../api/userApi'
 import FormInput from '../components/FormInput'
 import SubmitButton from '../components/SubmitButton'
 import { useForm } from '../hooks/useForm'
-import type { UserResponse, UserUpdateForm, UserUpdateRequest } from '../types/auth'
+import type { UserResponse, UserUpdateForm } from '../types/auth'
 import type { FormErrors } from '../types/form'
+import { userFormToRequest as toRequest, userToForm as toForm } from '../utils/userForm'
 import {
   AVATAR_URL_MAX,
   EMAIL_MAX,
@@ -16,24 +18,6 @@ import {
   isUrl,
   validateUserUpdate,
 } from '../utils/validators'
-
-// UserResponse (null) -> giá trị ban đầu của form ('')
-function toForm(user: UserResponse): UserUpdateForm {
-  return {
-    fullName: user.fullName,
-    email: user.email ?? '',
-    avatarUrl: user.avatarUrl ?? '',
-  }
-}
-
-// Form -> body gửi server. Ô trống -> null để server xoá giá trị cũ.
-function toRequest(form: UserUpdateForm): UserUpdateRequest {
-  return {
-    fullName: form.fullName.trim(),
-    email: form.email.trim() || null,
-    avatarUrl: form.avatarUrl.trim() || null,
-  }
-}
 
 // ---------------------------------------------------------------------------
 // Trang: lấy id trên URL, tải user, xong mới dựng form.
@@ -45,6 +29,7 @@ function UserEditPage() {
   const userId = Number(id)
   const validId = Number.isInteger(userId) && userId > 0
 
+  const { user: currentUser, setCurrentUser } = useAuth()
   const [user, setUser] = useState<UserResponse | null>(null)
   // Lưu kèm id để lỗi của user cũ không hiện khi chuyển sang user khác
   const [loadError, setLoadError] = useState<{ id: number; message: string } | null>(null)
@@ -68,6 +53,12 @@ function UserEditPage() {
     : loadError?.id === userId ? loadError.message : ''
   const loading = !error && user?.id !== userId
 
+  function handleSaved(updated: UserResponse) {
+    setUser(updated)
+    // Admin vừa sửa chính mình -> tên / ảnh trên menu bên trái đổi ngay
+    if (updated.id === currentUser?.id) setCurrentUser(updated)
+  }
+
   return (
     <>
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
@@ -90,7 +81,7 @@ function UserEditPage() {
 
       {!loading && !error && user && (
         // key: đổi sang user khác -> React dựng lại form với dữ liệu mới
-        <UserEditForm key={user.id} user={user} onSaved={setUser} />
+        <UserEditForm key={user.id} user={user} onSaved={handleSaved} />
       )}
     </>
   )
