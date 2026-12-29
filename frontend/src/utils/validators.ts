@@ -1,9 +1,11 @@
 import type { LoginForm, RegisterForm, UserUpdateForm } from '../types/auth'
+import type { BarberForm } from '../types/barber'
 import type { FormErrors } from '../types/form'
 
 // ---------------------------------------------------------------------------
 // Các luật nhỏ, dùng lại được cho mọi form (login, đổi mật khẩu, hồ sơ...).
-// Giữ đúng luật bên backend (UserCreateRequest.java, UserUpdateRequest.java, LoginRequest.java).
+// Giữ đúng luật bên backend (UserCreateRequest.java, UserUpdateRequest.java, LoginRequest.java,
+// BarberCreateRequest.java, BarberUpdateRequest.java).
 // ---------------------------------------------------------------------------
 export const PHONE_REGEX = /^0\d{9}$/
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -14,6 +16,9 @@ export const EMAIL_MAX = 150
 export const AVATAR_URL_MAX = 500
 export const PASSWORD_MIN = 6
 export const PASSWORD_MAX = 72
+export const BIO_MAX = 1000
+export const EXPERIENCE_MIN = 0
+export const EXPERIENCE_MAX = 60
 
 export const isBlank = (value: string) => value.trim() === ''
 export const isPhone = (value: string) => PHONE_REGEX.test(value)
@@ -102,4 +107,43 @@ export function validateUserUpdate(form: UserUpdateForm): FormErrors<UserUpdateF
   }
 
   return errors
+}
+
+// Luật chung của form thợ khi tạo và khi sửa (BarberCreateRequest.java, BarberUpdateRequest.java).
+// Họ tên / email / avatar giống hệt UserUpdateRequest -> dùng lại validateUserUpdate.
+function validateBarberCommon(form: BarberForm): FormErrors<BarberForm> {
+  const errors: FormErrors<BarberForm> = { ...validateUserUpdate(form) }
+
+  if (form.bio.trim().length > BIO_MAX) {
+    errors.bio = `Giới thiệu tối đa ${BIO_MAX} ký tự`
+  }
+
+  const years = form.experienceYears.trim()
+  if (years === '') {
+    errors.experienceYears = 'Số năm kinh nghiệm không được để trống'
+  } else if (!/^\d+$/.test(years) || Number(years) < EXPERIENCE_MIN || Number(years) > EXPERIENCE_MAX) {
+    errors.experienceYears = `Số năm kinh nghiệm phải từ ${EXPERIENCE_MIN} đến ${EXPERIENCE_MAX}`
+  }
+
+  return errors
+}
+
+// Tạo thợ: thêm số điện thoại và mật khẩu (bắt buộc)
+export function validateBarberCreate(form: BarberForm): FormErrors<BarberForm> {
+  const errors = validateBarberCommon(form)
+
+  if (!isPhone(form.phone.trim())) {
+    errors.phone = 'Số điện thoại phải gồm 10 số, bắt đầu bằng 0'
+  }
+
+  if (!isLengthBetween(form.password, PASSWORD_MIN, PASSWORD_MAX)) {
+    errors.password = `Mật khẩu phải từ ${PASSWORD_MIN}-${PASSWORD_MAX} ký tự`
+  }
+
+  return errors
+}
+
+// Sửa thợ: không đổi số điện thoại, mật khẩu -> bỏ qua 2 ô này
+export function validateBarberUpdate(form: BarberForm): FormErrors<BarberForm> {
+  return validateBarberCommon(form)
 }

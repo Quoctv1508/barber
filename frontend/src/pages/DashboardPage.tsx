@@ -26,6 +26,10 @@ function DashboardPage() {
       to: PATHS.adminUsers,
       title: 'Người dùng',
       description: 'Xem danh sách tài khoản',
+    },{
+      to: PATHS.adminBarbers,
+      title: 'Thợ',
+      description: 'Xem danh sách thợ cắt tóc',
     },
   ]
 

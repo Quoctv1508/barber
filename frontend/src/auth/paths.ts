@@ -2,7 +2,7 @@ import type { Role } from '../types/auth'
 
 // ---------------------------------------------------------------------------
 // Đường dẫn các trang, gom 1 chỗ để đổi URL không phải sửa nhiều file.
-// Khu /admin/** chỉ ADMIN vào được (RoleRoute), khớp SecurityConfig: /api/users/** hasRole("ADMIN").
+// Khu /admin/** chỉ ADMIN vào được (RoleRoute), khớp SecurityConfig: /api/users/** và /api/admin/** hasRole("ADMIN").
 // ---------------------------------------------------------------------------
 export const PATHS = {
   login: '/login',
@@ -11,6 +11,9 @@ export const PATHS = {
   adminDashboard: '/admin/dashboard',
   adminUsers: '/admin/users',
   adminUserEdit: (id: number) => `/admin/users/${id}/edit`,
+  adminBarbers: '/admin/barbers',
+  adminBarberNew: '/admin/barbers/new',
+  adminBarberEdit: (id: number) => `/admin/barbers/${id}/edit`,
 } as const
 
 // Trang đầu tiên sau khi đăng nhập, theo vai trò

@@ -412,6 +412,17 @@ export interface CreateAppointmentRequest {
 
 ## 6. DDL đầy đủ (Flyway `V1__init.sql`)
 
+> **Trạng thái migration thực tế** (`backend/src/main/resources/db/migration/`). DDL dưới đây là thiết kế đầy đủ; các migration chỉ tạo dần phần cần cho MVP:
+>
+> | Migration | Nội dung |
+> |---|---|
+> | `V1__init.sql` | `users`, `branches`, `barbers`, `service_categories`, `services`, `barber_services`, `working_hours`, `appointments`, `appointment_services` |
+> | `V2__seed_data.sql` | Nhóm dịch vụ và dịch vụ mẫu |
+> | `V3__seed_default_branch.sql` | 1 chi nhánh mặc định "Chi nhánh chính" (08:00–21:00) — MVP chỉ có 1 chi nhánh |
+>
+> - **Thêm khi làm chức năng dùng tới:** `time_off` (ngày nghỉ của thợ), `appointment_status_logs` (lịch sử trạng thái).
+> - **Chưa tạo vì ngoài phạm vi MVP** (SPEC.md mục 3): `vouchers`, `payments`, `reviews` và cột `appointments.voucher_id` (cùng FK `fk_appt_voucher`). Khi làm voucher/thanh toán/đánh giá thì thêm bằng migration mới theo đúng DDL bên dưới.
+
 ```sql
 CREATE TABLE users (
   id            BIGINT AUTO_INCREMENT PRIMARY KEY,
