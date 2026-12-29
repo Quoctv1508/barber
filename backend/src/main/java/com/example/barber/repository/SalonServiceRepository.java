@@ -12,7 +12,12 @@ import org.springframework.data.jpa.repository.Query;
 import com.example.barber.entity.SalonService;
 
 public interface SalonServiceRepository extends JpaRepository<SalonService, Long> {
-    @Query("SELECT s FROM SalonService s LEFT JOIN FETCH s.category WHERE s.active = true ")
+    // Công khai: theo thứ tự nhóm (sort_order), dịch vụ không có nhóm xếp cuối, trong nhóm theo tên
+    @Query("""
+            SELECT s FROM SalonService s LEFT JOIN FETCH s.category c
+            WHERE s.active = true
+            ORDER BY c.sortOrder ASC NULLS LAST, c.id ASC, s.name ASC, s.id ASC
+            """)
     List<SalonService> findActiveWithCategory();
 
     // Admin: xem được cả dịch vụ đã tắt
