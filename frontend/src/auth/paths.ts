@@ -14,6 +14,7 @@ export const PATHS = {
   adminBarbers: '/admin/barbers',
   adminBarberNew: '/admin/barbers/new',
   adminBarberEdit: (id: number) => `/admin/barbers/${id}/edit`,
+  adminServices: '/admin/services',
 } as const
 
 // Trang đầu tiên sau khi đăng nhập, theo vai trò

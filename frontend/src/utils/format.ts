@@ -14,3 +14,11 @@ export function formatDateTime(value: string | null | undefined): string {
   const [, year, month, day, hour, minute] = m
   return `${day}/${month}/${year} ${hour}:${minute}`
 }
+
+// Tạo 1 lần, dùng lại (tạo Intl.NumberFormat mỗi lần gọi khá tốn)
+const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' })
+
+// 100000 -> "100.000 ₫". Tiền là số nguyên VND (CLAUDE.md), không làm tròn ở đây.
+export function formatVnd(value: number): string {
+  return VND.format(value)
+}
