@@ -27,9 +27,10 @@ public class CatalogService {
 
     @Transactional(readOnly = true)
     public SalonServiceResponse getServiceById(Long id) {
-        return salonServiceRepository.findById(id)
+        // Dịch vụ đã tắt coi như không tồn tại với khách (admin xem qua /api/admin/services)
+        return salonServiceRepository.findByIdAndActiveTrue(id)
                 .map(SalonServiceResponse::from)
-                .orElseThrow(() -> new ResourceNotFoundException("Service not found: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy dịch vụ"));
     }
 
     
