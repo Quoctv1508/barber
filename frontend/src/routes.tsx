@@ -1,5 +1,6 @@
 import { createBrowserRouter, Link, Navigate } from 'react-router-dom'
 import { PATHS } from './auth/paths'
+import CustomerLayout from './components/CustomerLayout'
 import MainLayout from './components/MainLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import RoleHomeRedirect from './components/RoleHomeRedirect'
@@ -26,8 +27,11 @@ export const router = createBrowserRouter([
     element: <ProtectedRoute />,
     children: [
       { path: '/', element: <RoleHomeRedirect /> },
-      // Khách / thợ (admin cũng xem được)
-      { path: PATHS.home, element: <HomePage /> },
+      // Khách / thợ (admin cũng xem được), dùng CustomerLayout (menu ngang trên cùng)
+      {
+        element: <CustomerLayout />,
+        children: [{ path: PATHS.home, element: <HomePage /> }],
+      },
 
       // Khu quản trị: chỉ ADMIN, dùng MainLayout (menu bên trái)
       {

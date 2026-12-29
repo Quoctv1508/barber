@@ -1,0 +1,50 @@
+/* Khung trang khách / thợ (CustomerLayout) và thẻ dịch vụ (HomePage). */
+
+.customer-shell {
+  min-height: 100vh;
+  background: #f6f7f9;
+}
+
+.customer-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  object-fit: cover;
+  background: #495057;
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.customer-name {
+  max-width: 180px;
+}
+
+/* Thẻ dịch vụ: ảnh cùng tỉ lệ để các thẻ trong một hàng thẳng nhau */
+.service-card__image {
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #e9ecef;
+}
+
+.service-card__placeholder {
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e9ecef;
+  color: #adb5bd;
+  font-size: 2.5rem;
+}
+
+.service-card__description {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

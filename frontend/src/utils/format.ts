@@ -22,3 +22,11 @@ const VND = new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' 
 export function formatVnd(value: number): string {
   return VND.format(value)
 }
+
+// 30 -> "30 phút", 60 -> "1 giờ", 90 -> "1 giờ 30 phút"
+export function formatDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60)
+  const m = minutes % 60
+  if (h === 0) return `${m} phút`
+  return m === 0 ? `${h} giờ` : `${h} giờ ${m} phút`
+}
