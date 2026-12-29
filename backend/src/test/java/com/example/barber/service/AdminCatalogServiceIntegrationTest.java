@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -72,6 +73,22 @@ class AdminCatalogServiceIntegrationTest {
 
         adminCatalogService.setActive(res.id(), true);
         assertThat(catalogService.getServiceById(res.id()).id()).isEqualTo(res.id());
+    }
+
+    @Test
+    void publicList_orderedByCategorySortOrder_thenName_uncategorizedLast() {
+        AdminServiceResponse noCategory = adminCatalogService.createService(req(null, "A không nhóm"));
+        AdminServiceResponse firstInCut = adminCatalogService.createService(req(1L, "A cắt đầu tiên"));
+
+        List<SalonServiceResponse> list = catalogService.getActiveServices();
+
+        // Seed: Cắt tóc (1) < Hoá chất (2) < Chăm sóc (3); dịch vụ không nhóm nằm cuối dù tên đứng đầu
+        assertThat(list).extracting(SalonServiceResponse::categoryName)
+                .containsSubsequence("Cắt tóc", "Hoá chất", "Chăm sóc");
+        assertThat(list.get(0).id()).isEqualTo(firstInCut.id());
+        assertThat(list.get(list.size() - 1).id()).isEqualTo(noCategory.id());
+        assertThat(list.stream().filter(s -> "Hoá chất".equals(s.categoryName())).map(SalonServiceResponse::name))
+                .containsExactly("Nhuộm", "Uốn");
     }
 
     @Test

@@ -1,4 +1,17 @@
-// Kiểu dữ liệu cho màn hình admin quản lý dịch vụ (/api/admin/services).
+// Kiểu dữ liệu cho dịch vụ: danh sách công khai (/api/services) và admin quản lý (/api/admin/services).
+
+// Dịch vụ đang bật cho khách xem, khớp với SalonServiceResponse.java (GET /api/services).
+// Server đã sắp theo thứ tự nhóm rồi đến tên, dịch vụ không có nhóm nằm cuối.
+export type SalonService = {
+  id: number
+  categoryId: number | null
+  categoryName: string | null
+  name: string
+  description: string | null
+  price: number // VND, số nguyên
+  durationMinutes: number
+  imageUrl: string | null
+}
 
 // Dữ liệu server trả về, khớp với AdminServiceResponse.java.
 // Java trả null khi trống -> kiểu là ... | null.

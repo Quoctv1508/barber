@@ -8,6 +8,7 @@ export const PATHS = {
   login: '/login',
   register: '/register',
   home: '/home', // trang của khách / thợ
+  profile: '/profile', // hồ sơ của chính mình (mọi vai trò)
   adminDashboard: '/admin/dashboard',
   adminUsers: '/admin/users',
   adminUserEdit: (id: number) => `/admin/users/${id}/edit`,

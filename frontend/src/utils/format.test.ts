@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDateTime, formatVnd } from './format'
+import { formatDateTime, formatDuration, formatVnd } from './format'
 
 describe('formatDateTime', () => {
   it('đổi chuỗi giờ VN từ server sang dd/MM/yyyy HH:mm', () => {
@@ -33,5 +33,22 @@ describe('formatVnd', () => {
 
   it('giá 0 vẫn hiển thị', () => {
     expect(plain(formatVnd(0))).toBe('0 ₫')
+  })
+})
+
+describe('formatDuration', () => {
+  it('dưới 1 giờ chỉ hiện phút', () => {
+    expect(formatDuration(15)).toBe('15 phút')
+    expect(formatDuration(45)).toBe('45 phút')
+  })
+
+  it('tròn giờ không hiện phút', () => {
+    expect(formatDuration(60)).toBe('1 giờ')
+    expect(formatDuration(120)).toBe('2 giờ')
+  })
+
+  it('giờ lẻ hiện cả giờ và phút', () => {
+    expect(formatDuration(90)).toBe('1 giờ 30 phút')
+    expect(formatDuration(480)).toBe('8 giờ')
   })
 })

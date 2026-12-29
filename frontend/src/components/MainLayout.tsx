@@ -4,14 +4,8 @@ import { NavLink, Outlet } from 'react-router-dom'
 import '../assets/css/MainLayout.css'
 import { useAuth } from '../auth/authContext'
 import { PATHS } from '../auth/paths'
-import type { Role } from '../types/auth'
+import { ROLE_LABEL } from '../utils/userForm'
 import LogoutButton from './LogoutButton'
-
-const ROLE_LABEL: Record<Role, string> = {
-  CUSTOMER: 'Khách hàng',
-  BARBER: 'Thợ cắt tóc',
-  ADMIN: 'Quản trị viên',
-}
 
 // Khớp breakpoint lg của Bootstrap và media query trong MainLayout.css
 const DESKTOP_QUERY = '(min-width: 992px)'
