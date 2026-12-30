@@ -164,6 +164,9 @@ function BarbersPage() {
                     <Link to={PATHS.adminBarberEdit(b.id)} className="btn btn-sm btn-outline-dark me-2">
                       Sửa
                     </Link>
+                    <Link to={PATHS.adminBarberSchedule(b.id)} className="btn btn-sm btn-outline-dark me-2">
+                      Lịch làm
+                    </Link>
                     <button
                       type="button"
                       className={`btn btn-sm ${b.active ? "btn-outline-danger" : "btn-outline-success"}`}
