@@ -49,8 +49,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidFieldException.class)
     public ResponseEntity<ErrorResponse> handleInvalidField(InvalidFieldException ex) {
-        // Sai nghiệp vụ ở 1 ô (vd categoryId không tồn tại) -> hiện lỗi dưới đúng ô
-        return build(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", Map.of(ex.getField(), ex.getMessage()));
+        // Sai nghiệp vụ ở 1 hoặc nhiều ô (vd categoryId không tồn tại, ca làm chồng nhau) -> hiện lỗi dưới đúng ô
+        return build(HttpStatus.BAD_REQUEST, "Dữ liệu không hợp lệ", ex.getFieldErrors());
     }
 
     // ===== Xác thực / phân quyền (401, 403) =====

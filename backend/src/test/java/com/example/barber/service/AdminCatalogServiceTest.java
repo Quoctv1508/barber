@@ -82,7 +82,7 @@ class AdminCatalogServiceTest {
         assertThatThrownBy(() -> adminCatalogService.createService(req(99L)))
                 .isInstanceOf(InvalidFieldException.class)
                 .hasMessage("Nhóm dịch vụ không tồn tại")
-                .extracting("field").isEqualTo("categoryId");
+                .extracting("fieldErrors").isEqualTo(java.util.Map.of("categoryId", "Nhóm dịch vụ không tồn tại"));
         verify(salonServiceRepository, never()).saveAndFlush(any());
     }
 

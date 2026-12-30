@@ -325,6 +325,19 @@ Hợp lệ khi: `is_active`, `now` trong `[valid_from, valid_to]`, `used_count <
 | Quản lý dịch vụ, thợ, chi nhánh, voucher | ❌ | ❌ | ✅ |
 | Sửa working_hours / time_off | ❌ | Của mình | ✅ |
 
+### 4.7 Giờ làm việc và ngày nghỉ của thợ
+
+**Giờ làm hằng tuần** — `GET` / `PUT /api/admin/barbers/{id}/working-hours`
+- `PUT` gửi **toàn bộ ca của cả tuần**, thay hết ca cũ trong một transaction. Mảng rỗng = thợ nghỉ cả tuần.
+- Khoá dòng thợ (`PESSIMISTIC_WRITE`) trước khi thay, giống bước 1 của mục 4.1, để đổi lịch làm và đặt lịch không chen nhau.
+- Mỗi ca phải thoả (sai → **400**, `fieldErrors` theo vị trí, vd `shifts[0].endTime`; không ca nào bị đổi):
+  1. `day_of_week` từ 1 đến 7 (1 = Thứ 2 … 7 = Chủ nhật).
+  2. `end_time > start_time`.
+  3. Nằm trong giờ mở cửa của chi nhánh: `start_time >= branches.open_time` và `end_time <= branches.close_time`.
+  4. `start_time` và `end_time` là bội số của `booking.slot-step` (15 phút).
+  5. Các ca cùng ngày không chồng nhau (cùng điều kiện chồng giờ ở mục 4.1; ca kết thúc 12:00 và ca bắt đầu 12:00 không tính là chồng).
+- Thợ bị khoá vẫn sửa được lịch làm, nhưng không nhận lịch hẹn mới (mục 4.1 bước 2).
+
 ---
 
 ## 5. Mapping kiểu dữ liệu
