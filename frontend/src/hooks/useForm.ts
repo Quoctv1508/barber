@@ -26,6 +26,12 @@ export function useForm<T extends object>(
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
+  // Đổi 1 ô từ code (không qua sự kiện nhập), vd tự điền ngày kết thúc theo ngày bắt đầu
+  function setField<K extends keyof T>(name: K, value: T[K]) {
+    setValues((prev) => ({ ...prev, [name]: value }))
+    setErrors((prev) => ({ ...prev, [name]: undefined }))
+  }
+
   // Validate toàn bộ form, trả về true nếu hợp lệ
   function validateAll(): boolean {
     const result = validate(values)
@@ -38,5 +44,5 @@ export function useForm<T extends object>(
     setErrors({})
   }
 
-  return { values, errors, setErrors, handleChange, validateAll, reset }
+  return { values, errors, setErrors, handleChange, setField, validateAll, reset }
 }

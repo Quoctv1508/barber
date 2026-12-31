@@ -6,6 +6,7 @@ import ProtectedRoute from './components/ProtectedRoute'
 import RoleHomeRedirect from './components/RoleHomeRedirect'
 import RoleRoute from './components/RoleRoute'
 import BarberFormPage from './pages/BarberFormPage'
+import BarberSchedulePage from './pages/BarberSchedulePage'
 import BarbersPage from './pages/BarbersPage'
 import DashboardPage from './pages/DashboardPage'
 import HomePage from './pages/HomePage'
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
               { path: PATHS.adminBarbers, element: <BarbersPage /> },
               { path: PATHS.adminBarberNew, element: <BarberFormPage /> },
               { path: '/admin/barbers/:id/edit', element: <BarberFormPage /> },
+              { path: '/admin/barbers/:id/schedule', element: <BarberSchedulePage /> },
               { path: PATHS.adminServices, element: <ServicesPage /> },
               { path: PATHS.adminServiceNew, element: <ServiceFormPage /> },
               { path: '/admin/services/:id/edit', element: <ServiceFormPage /> },
