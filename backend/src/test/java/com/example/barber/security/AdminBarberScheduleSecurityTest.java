@@ -5,7 +5,9 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -29,6 +31,7 @@ import com.example.barber.dto.WorkingHoursResponse;
 import com.example.barber.entity.Role;
 import com.example.barber.entity.User;
 import com.example.barber.service.BarberScheduleService;
+import com.example.barber.service.TimeOffService;
 
 // DATABASE.md 4.6: API admin sửa lịch làm chỉ ADMIN. Thợ tự sửa lịch của mình sẽ có API riêng sau. Filter security thật.
 @WebMvcTest(AdminBarberScheduleController.class)
@@ -44,6 +47,7 @@ class AdminBarberScheduleSecurityTest {
     @Autowired MockMvc mockMvc;
     @Autowired JwtService jwtService;
     @MockitoBean BarberScheduleService scheduleService;
+    @MockitoBean TimeOffService timeOffService;
 
     private static final String URL = "/api/admin/barbers/5/working-hours";
     private static final String BODY = "{\"shifts\":[]}";
@@ -71,6 +75,37 @@ class AdminBarberScheduleSecurityTest {
                     .andExpect(status().isForbidden());
         }
         verify(scheduleService, never()).replaceWorkingHours(any(), any());
+    }
+
+    @Test
+    void timeOff_customerAndBarberForbidden_noTokenUnauthorized() throws Exception {
+        String url = "/api/admin/barbers/5/time-off";
+        String body = "{\"startAt\":\"2027-01-05T08:00:00\",\"endAt\":\"2027-01-05T12:00:00\"}";
+
+        mockMvc.perform(get(url)).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete(url + "/1")).andExpect(status().isUnauthorized());
+        for (Role role : List.of(Role.CUSTOMER, Role.BARBER)) {
+            String token = tokenFor(role);
+            mockMvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, token)).andExpect(status().isForbidden());
+            mockMvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, token)
+                            .contentType(MediaType.APPLICATION_JSON).content(body))
+                    .andExpect(status().isForbidden());
+            mockMvc.perform(delete(url + "/1").header(HttpHeaders.AUTHORIZATION, token))
+                    .andExpect(status().isForbidden());
+        }
+        verify(timeOffService, never()).create(any(), any());
+        verify(timeOffService, never()).delete(any(), any());
+    }
+
+    @Test
+    void timeOff_adminCanListAndDelete() throws Exception {
+        when(timeOffService.getUpcoming(5L)).thenReturn(List.of());
+        String token = tokenFor(Role.ADMIN);
+
+        mockMvc.perform(get("/api/admin/barbers/5/time-off").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete("/api/admin/barbers/5/time-off/1").header(HttpHeaders.AUTHORIZATION, token))
+                .andExpect(status().isNoContent());
     }
 
     @Test
