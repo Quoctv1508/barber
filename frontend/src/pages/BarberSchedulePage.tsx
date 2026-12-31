@@ -1,6 +1,7 @@
 // Lịch làm tuần của 1 thợ (admin): GET / PUT /api/admin/barbers/{id}/working-hours.
 // Sửa trên màn hình rồi bấm "Lưu lịch làm" một lần: server thay toàn bộ ca cũ.
 // Giờ mở cửa và bước slot lấy từ server (không viết cứng). Luật kiểm tra: DATABASE.md mục 4.7.
+// Bên dưới là phần ngày nghỉ (TimeOffSection), tải và lưu riêng.
 
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
@@ -9,6 +10,8 @@ import { getBarberById } from '../api/barberApi'
 import { getWorkingHours, replaceWorkingHours } from '../api/scheduleApi'
 import { PATHS } from '../auth/paths'
 import ConfirmDialog from '../components/ConfirmDialog'
+import TimeOffSection from '../components/TimeOffSection'
+import TimeSelect from '../components/TimeSelect'
 import type { AdminBarber } from '../types/barber'
 import type { WorkingHoursResponse } from '../types/schedule'
 import { formatDuration } from '../utils/format'
@@ -20,6 +23,7 @@ import {
   mapServerErrors,
   newShiftKey,
   suggestShift,
+  timeOptions,
   toRequest,
   totalMinutes,
   validateShifts,
@@ -73,7 +77,7 @@ function BarberSchedulePage() {
       <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
         <div>
           <h1 className="h3 fw-bold mb-0">Lịch làm{ready && <> · {ready.barber.fullName}</>}</h1>
-          <p className="text-muted mb-0">Các ca làm cố định hằng tuần. Ngày không có ca là ngày nghỉ.</p>
+          <p className="text-muted mb-0">Ca làm cố định hằng tuần và các ngày nghỉ đột xuất của thợ.</p>
         </div>
         <Link to={PATHS.adminBarbers} className="btn btn-outline-dark">
           ← Quay lại danh sách
@@ -101,7 +105,10 @@ function BarberSchedulePage() {
 
       {!loading && !error && ready && (
         // key: đổi sang thợ khác / tải lại -> dựng lại form với dữ liệu mới
-        <WorkingHoursEditor key={`${ready.key}-${reloadCount}`} barber={ready.barber} initial={ready.hours} />
+        <>
+          <WorkingHoursEditor key={`${ready.key}-${reloadCount}`} barber={ready.barber} initial={ready.hours} />
+          <TimeOffSection key={ready.key} barberId={ready.barber.id} limits={ready.hours} />
+        </>
       )}
     </>
   )
@@ -125,7 +132,8 @@ function WorkingHoursEditor({ barber, initial }: EditorProps) {
 
   const limits: ScheduleLimits = initial // giờ mở cửa + bước slot không đổi khi lưu
   const dirty = !isSameSchedule(draft, saved)
-  const stepSeconds = limits.stepMinutes * 60
+  // Mốc giờ chọn được: trong giờ mở cửa, theo bước slot (08:00, 08:15 ... 21:00)
+  const hourOptions = timeOptions(limits.openTime, limits.closeTime, limits.stepMinutes)
 
   // Mọi thay đổi trên form: bỏ thông báo "đã lưu" cũ
   function change(next: ShiftDraft[]) {
@@ -244,27 +252,23 @@ function WorkingHoursEditor({ barber, initial }: EditorProps) {
                       const label = `${day.label} ca ${i + 1}`
                       return (
                         <div key={s.key} className="d-flex flex-wrap align-items-start gap-2 mb-2">
-                          <div style={{ width: 130 }}>
-                            <input
-                              type="time"
-                              className={`form-control form-control-sm ${e.startTime ? 'is-invalid' : ''}`}
+                          <div style={{ width: 110 }}>
+                            <TimeSelect
+                              className="form-select-sm"
                               value={s.startTime}
-                              min={limits.openTime}
-                              max={limits.closeTime}
-                              step={stepSeconds}
+                              options={hourOptions}
+                              invalid={!!e.startTime}
                               aria-label={`Giờ bắt đầu ${label}`}
                               onChange={(ev) => updateShift(s.key, 'startTime', ev.target.value)}
                             />
                           </div>
                           <span className="pt-1 text-muted">–</span>
-                          <div style={{ width: 130 }}>
-                            <input
-                              type="time"
-                              className={`form-control form-control-sm ${e.endTime ? 'is-invalid' : ''}`}
+                          <div style={{ width: 110 }}>
+                            <TimeSelect
+                              className="form-select-sm"
                               value={s.endTime}
-                              min={limits.openTime}
-                              max={limits.closeTime}
-                              step={stepSeconds}
+                              options={hourOptions}
+                              invalid={!!e.endTime}
                               aria-label={`Giờ kết thúc ${label}`}
                               onChange={(ev) => updateShift(s.key, 'endTime', ev.target.value)}
                             />

@@ -30,6 +30,7 @@ function BarbersPage() {
   const [toggling, setToggling] = useState(false);
   const [toggleError, setToggleError] = useState("");
 
+
   useEffect(() => {
     let ignore = false;
 
@@ -132,7 +133,9 @@ function BarbersPage() {
                 </tr>
               )}
               {data?.content.map((b) => (
-                <tr key={b.id}>
+                <tr key={b.id}
+                >
+                  
                   <td className="ps-3">
                     <div className="fw-semibold">{b.fullName}</div>
                     <div className="text-muted small">

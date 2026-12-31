@@ -31,3 +31,28 @@ export type WorkingHourRequest = {
 export type WorkingHoursRequest = {
   shifts: WorkingHourRequest[]
 }
+
+// Một khoảng nghỉ / bận đột xuất, khớp với TimeOffResponse.java (GET /time-off chỉ trả khoảng chưa kết thúc)
+export type TimeOff = {
+  id: number
+  startAt: string // "YYYY-MM-DDTHH:mm:ss" giờ VN, không có Z
+  endAt: string
+  reason: string | null
+}
+
+// Body POST /api/admin/barbers/{id}/time-off, khớp với TimeOffRequest.java
+export type TimeOffRequest = {
+  startAt: string // "YYYY-MM-DDTHH:mm:ss"
+  endAt: string
+  reason?: string | null
+}
+
+// Dữ liệu trên form thêm khoảng nghỉ (chỉ dùng ở frontend): ngày từ <input type="date"> ("YYYY-MM-DD"),
+// giờ từ ô chọn mốc 15 phút ("HH:mm"). Khi gửi ghép thành "YYYY-MM-DDTHH:mm:00", coi là giờ VN, không thêm Z.
+export type TimeOffForm = {
+  startDate: string
+  startTime: string
+  endDate: string
+  endTime: string
+  reason: string
+}

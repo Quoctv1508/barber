@@ -7,6 +7,7 @@ import {
   isSameSchedule,
   mapServerErrors,
   suggestShift,
+  timeOptions,
   toMinutes,
   toRequest,
   totalMinutes,
@@ -169,5 +170,20 @@ describe('fromResponse / totalMinutes', () => {
     const drafts = fromResponse(res)
     expect(drafts.map((d) => d.key)).toEqual(['saved-1', 'saved-2'])
     expect(totalMinutes([...drafts, shift('bad', 2, '10:00', '09:00')])).toBe(450)
+  })
+})
+
+describe('timeOptions', () => {
+  it('các mốc theo bước slot từ giờ mở cửa tới giờ đóng cửa, gồm cả hai đầu', () => {
+    const options = timeOptions('08:00', '21:00', 15)
+    expect(options[0]).toBe('08:00')
+    expect(options[1]).toBe('08:15')
+    expect(options.at(-1)).toBe('21:00')
+    expect(options).toHaveLength(53) // 13 giờ x 4 + 1
+    expect(options.every((t) => Number(t.slice(3)) % 15 === 0)).toBe(true)
+  })
+
+  it('giờ mở cửa lẻ thì bắt đầu từ mốc kế tiếp', () => {
+    expect(timeOptions('08:10', '09:00', 15)).toEqual(['08:15', '08:30', '08:45', '09:00'])
   })
 })

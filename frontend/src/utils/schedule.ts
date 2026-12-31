@@ -55,6 +55,17 @@ export function fromMinutes(minutes: number): string {
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`
 }
 
+// Các mốc giờ từ giờ mở cửa tới giờ đóng cửa theo bước slot: ('08:00', '09:00', 15) -> 08:00, 08:15 ... 09:00
+export function timeOptions(openTime: string, closeTime: string, stepMinutes: number): string[] {
+  const open = toMinutes(openTime)
+  const close = toMinutes(closeTime)
+  if (open === null || close === null || stepMinutes <= 0) return []
+  const first = Math.ceil(open / stepMinutes) * stepMinutes
+  const result: string[] = []
+  for (let t = first; t <= close; t += stepMinutes) result.push(fromMinutes(t))
+  return result
+}
+
 const range = (start: string, end: string) => `${start.slice(0, 5)}–${end.slice(0, 5)}`
 
 export function fromResponse(res: WorkingHoursResponse): ShiftDraft[] {
